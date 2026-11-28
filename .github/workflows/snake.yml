@@ -36,6 +36,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build contribution scatter plot
+        run: python .github/scripts/generate_contribution_scatter.py
+
       - name: Commit refreshed clickable fish links
         run: |
           git config user.name "github-actions[bot]"
