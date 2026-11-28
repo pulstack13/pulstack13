@@ -70,15 +70,12 @@ def render_svg(first_day, today, days):
             f'font-size="10" font-family="ui-monospace,monospace">{value}</text>'
         )
 
-    month_marks = []
-    for index, (day, _, _) in enumerate(days):
-        if day.day == 1 and day.month in (1, 4, 7, 10):
-            x = left + index * plot_width / max(1, len(days) - 1)
-            month_marks.append(
-                f'<path d="M{x:.1f} {bottom + 3}v5" stroke="#ffffff" stroke-opacity=".72"/>'
-                f'<text x="{x:.1f}" y="{bottom + 22}" fill="#f4f4f5" font-size="10" '
-                f'font-family="ui-monospace,monospace">{day.strftime("%b").upper()}</text>'
-            )
+    month_marks = (
+        f'<text x="{left}" y="{bottom + 22}" fill="#f4f4f5" font-size="10" '
+        'font-family="ui-monospace,monospace">START</text>'
+        f'<text x="{right}" y="{bottom + 22}" text-anchor="end" fill="#f4f4f5" font-size="10" '
+        'font-family="ui-monospace,monospace">NOW</text>'
+    )
 
     palette = ["#ffb4b4", "#ff6b6b", "#ff4d4f", "#ff3038", "#ff1f2d"]
     points = []
@@ -117,7 +114,7 @@ def render_svg(first_day, today, days):
 <text x="928" y="34" text-anchor="end" fill="#ffffff" font-size="19" font-weight="700" font-family="ui-monospace,monospace">{total}</text>
 <text x="928" y="52" text-anchor="end" fill="#d4d4d8" font-size="10" font-family="ui-monospace,monospace">{active_days} active days</text>
 {''.join(grid)}
-{''.join(month_marks)}
+{month_marks}
 {''.join(points)}
 <text x="{left}" y="{height - 13}" fill="#d4d4d8" font-size="9" font-family="ui-monospace,monospace">LESS ACTIVITY</text>
 <circle cx="132" cy="303" r="3" fill="#ffb4b4"/><circle cx="147" cy="303" r="4" fill="#ff4d4f"/><circle cx="165" cy="303" r="6" fill="#ff1f2d"/>
