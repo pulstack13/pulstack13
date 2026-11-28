@@ -36,51 +36,56 @@ def get_repositories():
 def render_fish(repo, color, direction):
     name = repo["name"]
     seed = int.from_bytes(hashlib.sha256(name.encode("utf-8")).digest()[:4], "big")
-    badge_width = min(max(136, len(name) * 6.6 + 24), 660)
-    left_edge = 18
-    right_edge = WIDTH - 18 - 48 - badge_width
+    label = {
+        "HomeMonitor-Agent-orchestrated-Monitor-Windows-Linux-Android-Devices-vitals-from-One-Dashboard": "HomeMonitor",
+        "Closed-Per-App-Network-Kill-Switch-.NET-8-WFP-Toolkit": "Network Kill Switch",
+        "Debian-Based-Server-from-amzn-fire-stick-PRroot-termux": "Fire Stick Debian",
+        "GhostRelay-Hidden-communication-middleware": "GhostRelay",
+        "ADOS-SMOKES": "ADOS SMOKES",
+    }.get(name, name if len(name) <= 24 else name[:21] + "…")
+    label_width = len(label) * 6.3
+    left_edge = 22
+    right_edge = WIDTH - 28 - 58 - label_width
     start_x, end_x = (left_edge, right_edge) if direction > 0 else (right_edge, left_edge)
     duration = 11 + (seed >> 5) % 12
     delay = (seed >> 16) % duration
-    sway = 1 + (seed >> 25) % 3
+    sway = 2 + (seed >> 25) % 3
     start_y, end_y = 24, 24 - sway
     flip = 'translate(42 0) scale(-1 1)' if direction < 0 else ''
     fish_transform = f' transform="{flip}"' if flip else ""
     safe_name = html.escape(name)
+    safe_label = html.escape(label)
     safe_description = html.escape(repo.get("description") or name)
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="title description">
 <title id="title">{safe_name} swimming in the project aquarium</title>
 <desc id="description">Tap this fish to open the {safe_name} GitHub repository. {safe_description}</desc>
 <defs>
-  <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071927"/><stop offset=".55" stop-color="#0b2637"/><stop offset="1" stop-color="#12384a"/></linearGradient>
-  <linearGradient id="fish" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".35"/><stop offset=".48" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity=".72"/></linearGradient>
-  <radialGradient id="shine"><stop stop-color="#b8f6f5" stop-opacity=".18"/><stop offset="1" stop-color="#b8f6f5" stop-opacity="0"/></radialGradient>
+  <linearGradient id="water" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#0d1117"/><stop offset=".32" stop-color="#092333"/><stop offset=".7" stop-color="#0a2635"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
+  <linearGradient id="fishBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".4" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity=".78"/></linearGradient>
+  <filter id="glow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect x="3" y="2" width="874" height="44" rx="15" fill="url(#water)" stroke="#76c5d1" stroke-opacity=".18"/>
-<ellipse cx="770" cy="15" rx="95" ry="31" fill="url(#shine)"/>
-<path d="M12 8 Q210 4 390 8 T760 8 T868 8" fill="none" stroke="#7de3e0" stroke-opacity=".13" stroke-width="1.2"/>
-<path d="M12 42 Q210 38 390 42 T760 42 T868 42" fill="none" stroke="#7de3e0" stroke-opacity=".10" stroke-width="1"/>
-<g fill="#b7f4ff" opacity=".35">
-  <circle cx="{90 + seed % 90}" cy="37" r="1.5"><animate attributeName="cy" values="37;8;37" dur="{5 + seed % 4}s" begin="-{delay}s" repeatCount="indefinite"/></circle>
-  <circle cx="{690 + seed % 110}" cy="38" r="1"><animate attributeName="cy" values="38;10;38" dur="{6 + seed % 5}s" begin="-{delay + 2}s" repeatCount="indefinite"/></circle>
-</g>
+<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#water)" opacity=".56"/>
+<path d="M0 8 Q190 3 370 8 T730 8 T880 8" fill="none" stroke="#2c7180" stroke-opacity=".24" stroke-width="1.4"/>
+<path d="M0 42 Q190 38 370 42 T730 42 T880 42" fill="none" stroke="#2c7180" stroke-opacity=".18" stroke-width="1.2"/>
+<path d="M16 0 V48 M864 0 V48" stroke="#4dd0c1" stroke-opacity=".15" stroke-width="1"/>
+<circle cx="{110 + seed % 120}" cy="{31 + seed % 8}" r="1.4" fill="#8be9f5" opacity=".46"><animate attributeName="cy" values="35;7;35" dur="{5 + seed % 5}s" begin="-{delay}s" repeatCount="indefinite"/></circle>
+<circle cx="{630 + seed % 170}" cy="{32 + seed % 8}" r="1" fill="#8be9f5" opacity=".38"><animate attributeName="cy" values="38;11;38" dur="{7 + seed % 4}s" begin="-{delay + 2}s" repeatCount="indefinite"/></circle>
 <g transform="translate({start_x} {start_y})">
   <animateTransform attributeName="transform" type="translate" values="{start_x} {start_y};{end_x} {end_y}" dur="{duration}s" begin="-{delay}s" repeatCount="indefinite"/>
-  <rect x="48" y="-13" width="{badge_width}" height="26" rx="13" fill="#061521" fill-opacity=".78" stroke="{color}" stroke-opacity=".38"/>
-  <circle cx="59" cy="0" r="2" fill="{color}" opacity=".9"/>
-  <text x="68" y="3.8" fill="#e9f8fc" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" letter-spacing=".1">{safe_name}</text>
-  <g{fish_transform}>
-    <path d="M18 0 L5 -10 L7 10 Z" fill="url(#fish)" stroke="{color}" stroke-opacity=".6" stroke-width=".8">
-      <animateTransform attributeName="transform" type="rotate" values="0 18 0;13 18 0;0 18 0;-11 18 0;0 18 0" dur=".8s" repeatCount="indefinite"/>
+  <circle cx="50" cy="0" r="2.2" fill="{color}" opacity=".9"/>
+  <text x="59" y="4" fill="#e5f6fa" stroke="#0d1117" stroke-width="2.5" paint-order="stroke" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" letter-spacing=".1">{safe_label}</text>
+  <g{fish_transform} filter="url(#glow)">
+    <path d="M14 0 C10 -4 6 -8 2 -9 C4 -3 4 3 2 9 C7 7 11 3 14 0 Z" fill="url(#fishBody)" stroke="{color}" stroke-opacity=".62" stroke-width=".8">
+      <animateTransform attributeName="transform" type="rotate" values="0 14 0;13 14 0;0 14 0;-11 14 0;0 14 0" dur=".8s" repeatCount="indefinite"/>
     </path>
-    <path d="M18 -6 Q20 -12 26 -7" fill="{color}" opacity=".82"/>
-    <path d="M18 6 Q22 12 27 7" fill="{color}" opacity=".68"/>
-    <ellipse cx="23" cy="0" rx="14" ry="8.5" fill="url(#fish)" stroke="{color}" stroke-opacity=".55" stroke-width=".8"/>
-    <path d="M18 -4 Q24 -8 31 -4" fill="none" stroke="#ffffff" stroke-opacity=".62" stroke-width="1.3" stroke-linecap="round"/>
-    <path d="M24 -5 Q29 0 24 5" fill="none" stroke="#073047" stroke-opacity=".6" stroke-width="1.1"/>
-    <circle cx="32" cy="-2" r="1.8" fill="#f8fafc"/>
-    <circle cx="32.4" cy="-2" r=".8" fill="#062033"/>
+    <path d="M16 -5 Q20 -12 27 -8 L25 -4 Z" fill="{color}" opacity=".8"/>
+    <path d="M17 5 Q22 11 28 7 L25 4 Z" fill="{color}" opacity=".72"/>
+    <path d="M12 0 C17 -7 25 -9 33 -6 C38 -4 41 -1 43 0 C40 2 37 5 32 6 C24 9 16 7 12 0 Z" fill="url(#fishBody)" stroke="{color}" stroke-opacity=".65" stroke-width=".9"/>
+    <path d="M23 -4 Q27 0 23 4" fill="none" stroke="#15394a" stroke-opacity=".65" stroke-width="1.2"/>
+    <path d="M21 -4 Q28 -8 35 -4" fill="none" stroke="#fff" stroke-opacity=".66" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="35" cy="-2.2" r="1.8" fill="#f8fafc"/>
+    <circle cx="35.5" cy="-2.2" r=".78" fill="#071927"/>
   </g>
 </g>
 </svg>'''
@@ -97,7 +102,7 @@ def update_readme(repositories):
             f'<a href="{html.escape(repo_url, quote=True)}" title="Open {html.escape(name, quote=True)}">'
             f'<img src="{html.escape(image_url, quote=True)}" width="100%" alt="Tap the swimming {html.escape(name, quote=True)} fish to open its repository"></a>'
         )
-    aquarium = "<br />\n".join(items)
+    aquarium = "\n".join(items)
     content = README.read_text(encoding="utf-8")
     marker_pattern = re.compile(f"{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}", re.DOTALL)
     replacement = f"{START_MARKER}\n{aquarium}\n{END_MARKER}"
