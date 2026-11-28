@@ -65,21 +65,22 @@ def render_svg(first_day, today, days):
         y = bottom - plot_height * tick / 4
         value = round(max_count * tick / 4)
         grid.append(
-            f'<path d="M{left} {y:.1f}H{right}" stroke="#b5ccff" stroke-opacity=".10"/>'
-            f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" fill="#91a4c4" '
+            f'<path d="M{left} {y:.1f}H{right}" stroke="#ffffff" stroke-opacity=".19"/>'
+            f'<text x="{left - 12}" y="{y + 4:.1f}" text-anchor="end" fill="#f4f4f5" '
             f'font-size="10" font-family="ui-monospace,monospace">{value}</text>'
         )
 
     month_marks = []
     for index, (day, _, _) in enumerate(days):
-        if day.day <= 7 and (index == 0 or day.month != days[index - 1][0].month):
+        if day.day <= 7 and day.month in (1, 4, 7, 10):
             x = left + index * plot_width / max(1, len(days) - 1)
             month_marks.append(
-                f'<text x="{x:.1f}" y="{bottom + 22}" fill="#93a6c4" font-size="10" '
-                f'font-family="ui-monospace,monospace">{day.strftime("%b")}</text>'
+                f'<path d="M{x:.1f} {bottom + 3}v5" stroke="#ffffff" stroke-opacity=".72"/>'
+                f'<text x="{x:.1f}" y="{bottom + 22}" fill="#f4f4f5" font-size="10" '
+                f'font-family="ui-monospace,monospace">{day.strftime("%b %Y")}</text>'
             )
 
-    palette = ["#334155", "#22d3ee", "#3b82f6", "#8b5cf6", "#d946ef"]
+    palette = ["#ffb4b4", "#ff6b6b", "#ff4d4f", "#ff3038", "#ff1f2d"]
     points = []
     for index, (day, count, level) in enumerate(days):
         x = left + index * plot_width / max(1, len(days) - 1)
@@ -91,44 +92,36 @@ def render_svg(first_day, today, days):
         if count:
             pulse = (
                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius + 2:.1f}" fill="none" '
-                f'stroke="{color}" stroke-opacity=".46"><animate attributeName="r" '
+                f'stroke="{color}" stroke-opacity=".60"><animate attributeName="r" '
                 f'values="{radius + 1:.1f};{radius + 5:.1f};{radius + 1:.1f}" '
                 f'dur="{2.2 + (index % 11) * .19:.2f}s" begin="-{(index % 13) * .21:.2f}s" '
                 'repeatCount="indefinite"/><animate attributeName="stroke-opacity" '
-                'values=".5;.05;.5" dur="2.8s" repeatCount="indefinite"/></circle>'
+                'values=".65;.08;.65" dur="2.8s" repeatCount="indefinite"/></circle>'
             ) if count >= max(2, max_count // 3) else ""
             points.append(
                 f'<g><title>{title}</title>{pulse}<circle cx="{x:.1f}" cy="{y:.1f}" '
-                f'r="{radius:.1f}" fill="{color}" stroke="#e7f5ff" stroke-opacity=".48" '
+                f'r="{radius:.1f}" fill="{color}" stroke="#ffffff" stroke-opacity=".7" '
                 f'stroke-width=".8"/></g>'
-            )
-        else:
-            points.append(
-                f'<g><title>{title}</title><circle cx="{x:.1f}" cy="{y:.1f}" r="1.7" '
-                'fill="#253247"/></g>'
             )
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="title description">
 <title id="title">{label}'s animated contribution scatter plot</title>
-<desc id="description">Daily GitHub contributions from {first_day.isoformat()} to {today.isoformat()}. {total} contributions across {active_days} active days, with each dot representing one day.</desc>
+<desc id="description">Daily GitHub contributions from {first_day.isoformat()} to {today.isoformat()}. {total} contributions across {active_days} active days. Red dots mark active days and grow with the daily count.</desc>
 <defs>
-  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1830"/><stop offset=".55" stop-color="#101a32"/><stop offset="1" stop-color="#1d1235"/></linearGradient>
-  <radialGradient id="wash"><stop stop-color="#22d3ee" stop-opacity=".15"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#050505"/><stop offset="1" stop-color="#101010"/></linearGradient>
   <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
-<rect x="1" y="1" width="958" height="318" rx="20" fill="url(#panel)" stroke="#56708f" stroke-opacity=".52" stroke-width="1.5"/>
-<ellipse cx="780" cy="150" rx="270" ry="180" fill="url(#wash)"/>
-<text x="30" y="34" fill="#e7f5ff" font-size="14" font-weight="700" letter-spacing="2" font-family="ui-monospace,monospace">CONTRIBUTION FIELD</text>
-<text x="30" y="53" fill="#8da5c4" font-size="10" font-family="ui-monospace,monospace">{first_day.strftime('%b %Y')} — {today.strftime('%b %Y')} · one point per day · pulse = busy day</text>
-<text x="928" y="34" text-anchor="end" fill="#67e8f9" font-size="19" font-weight="700" font-family="ui-monospace,monospace">{total}</text>
-<text x="928" y="52" text-anchor="end" fill="#9eb0ca" font-size="10" font-family="ui-monospace,monospace">{active_days} active days</text>
-<circle cx="478" cy="44" r="8" fill="#22d3ee" opacity=".12" filter="url(#softGlow)"/>
+<rect x="1" y="1" width="958" height="318" rx="16" fill="url(#panel)" stroke="#ffffff" stroke-opacity=".34" stroke-width="1.5"/>
+<text x="30" y="34" fill="#ffffff" font-size="14" font-weight="700" letter-spacing="2" font-family="ui-monospace,monospace">CONTRIBUTION SCATTER</text>
+<text x="30" y="53" fill="#d4d4d8" font-size="10" font-family="ui-monospace,monospace">{first_day.strftime('%b %Y')} — {today.strftime('%b %Y')} · daily activity · red = contributions</text>
+<text x="928" y="34" text-anchor="end" fill="#ffffff" font-size="19" font-weight="700" font-family="ui-monospace,monospace">{total}</text>
+<text x="928" y="52" text-anchor="end" fill="#d4d4d8" font-size="10" font-family="ui-monospace,monospace">{active_days} active days</text>
 {''.join(grid)}
 {''.join(month_marks)}
 {''.join(points)}
-<text x="{left}" y="{height - 13}" fill="#7487a4" font-size="9" font-family="ui-monospace,monospace">QUIET</text>
-<circle cx="103" cy="303" r="3" fill="#253247"/><circle cx="118" cy="303" r="4" fill="#22d3ee"/><circle cx="136" cy="303" r="6" fill="#d946ef"/>
-<text x="151" y="307" fill="#7487a4" font-size="9" font-family="ui-monospace,monospace">MORE SIGNAL</text>
+<text x="{left}" y="{height - 13}" fill="#d4d4d8" font-size="9" font-family="ui-monospace,monospace">LESS ACTIVITY</text>
+<circle cx="132" cy="303" r="3" fill="#ffb4b4"/><circle cx="147" cy="303" r="4" fill="#ff4d4f"/><circle cx="165" cy="303" r="6" fill="#ff1f2d"/>
+<text x="180" y="307" fill="#d4d4d8" font-size="9" font-family="ui-monospace,monospace">MORE CONTRIBUTIONS</text>
 </svg>'''
 
 
