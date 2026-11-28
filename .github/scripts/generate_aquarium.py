@@ -11,13 +11,13 @@ from urllib.request import Request, urlopen
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "pulstack13")
 PROFILE_REPO = USERNAME.lower()
 API_URL = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&sort=updated"
-OUTPUT_DIR = Path("dist/aquarium-v5")
+OUTPUT_DIR = Path("dist/aquarium-v6")
 README = Path("README.md")
 START_MARKER = "<!-- AQUARIUM_FISHES_START -->"
 END_MARKER = "<!-- AQUARIUM_FISHES_END -->"
 PALETTE = ["#5eead4", "#7dd3fc", "#c4b5fd", "#f9a8d4", "#fde68a", "#86efac", "#fdba74", "#a5b4fc", "#67e8f9", "#fca5a5", "#bef264", "#d8b4fe"]
 WIDTH = 880
-HEIGHT = 80
+HEIGHT = 64
 
 
 def get_repositories():
@@ -50,7 +50,7 @@ def render_fish(repo, color, direction, first, last):
     duration = 11 + (seed >> 5) % 12
     delay = (seed >> 16) % duration
     sway = 2 + (seed >> 25) % 4
-    start_y, end_y = 40, 40 - sway
+    start_y, end_y = 32, 32 - sway
     scale = 1.7 + (seed % 3) * 0.06
     flip = f'translate({43 * scale:.1f} 0) scale(-{scale:.2f} {scale:.2f})' if direction < 0 else f'scale({scale:.2f})'
     safe_name = html.escape(name)
@@ -64,10 +64,10 @@ def render_fish(repo, color, direction, first, last):
   <linearGradient id="fishBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".4" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity=".78"/></linearGradient>
   <filter id="glow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<circle cx="{110 + seed % 120}" cy="70" r="2" fill="#8be9f5" opacity=".5"><animate attributeName="cy" values="70;10;70" dur="{5 + seed % 5}s" begin="-{delay}s" repeatCount="indefinite"/></circle>
-<circle cx="{630 + seed % 170}" cy="74" r="1.6" fill="#8be9f5" opacity=".4"><animate attributeName="cy" values="74;14;74" dur="{7 + seed % 4}s" begin="-{delay + 2}s" repeatCount="indefinite"/></circle>
-<circle cx="{300 + seed % 190}" cy="72" r="1.3" fill="#b4f4ff" opacity=".34"><animate attributeName="cy" values="72;18;72" dur="{6 + seed % 3}s" begin="-{delay + 1}s" repeatCount="indefinite"/></circle>
-{'<path d="M16 72 V18 Q16 4 30 4 H850 Q864 4 864 18 V72" fill="none" stroke="#79dbe4" stroke-opacity=".34" stroke-width="1.6"/><path d="M24 14 Q220 8 430 14 T856 14" fill="none" stroke="#bcfbff" stroke-opacity=".2" stroke-width="2"/>' if first else ''}
+<circle cx="{110 + seed % 120}" cy="55" r="2" fill="#8be9f5" opacity=".5"><animate attributeName="cy" values="55;7;55" dur="{5 + seed % 5}s" begin="-{delay}s" repeatCount="indefinite"/></circle>
+<circle cx="{630 + seed % 170}" cy="58" r="1.6" fill="#8be9f5" opacity=".4"><animate attributeName="cy" values="58;10;58" dur="{7 + seed % 4}s" begin="-{delay + 2}s" repeatCount="indefinite"/></circle>
+<circle cx="{300 + seed % 190}" cy="57" r="1.3" fill="#b4f4ff" opacity=".34"><animate attributeName="cy" values="57;12;57" dur="{6 + seed % 3}s" begin="-{delay + 1}s" repeatCount="indefinite"/></circle>
+{'<path d="M16 58 V15 Q16 3 30 3 H850 Q864 3 864 15 V58" fill="none" stroke="#79dbe4" stroke-opacity=".34" stroke-width="1.6"/><path d="M24 11 Q220 6 430 11 T856 11" fill="none" stroke="#bcfbff" stroke-opacity=".2" stroke-width="2"/>' if first else ''}
 <g transform="translate({start_x} {start_y})">
   <animateTransform attributeName="transform" type="translate" values="{start_x} {start_y};{end_x} {end_y}" dur="{duration}s" begin="-{delay}s" repeatCount="indefinite"/>
   <g transform="{flip}" filter="url(#glow)">
@@ -85,7 +85,7 @@ def render_fish(repo, color, direction, first, last):
   <circle cx="68" cy="-10" r="2.1" fill="none" stroke="{color}" stroke-opacity=".7"/>
     <text x="82" y="6" fill="#e7f7fa" stroke="#0d1117" stroke-width="4" paint-order="stroke" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="18" font-weight="600" letter-spacing=".25">{safe_label}</text>
 </g>
-{'<path d="M16 8 V62 Q16 76 30 76 H850 Q864 76 864 62 V8" fill="none" stroke="#79dbe4" stroke-opacity=".34" stroke-width="1.6"/><path d="M16 65 Q160 61 300 66 T580 65 T864 66" fill="none" stroke="#7de3e0" stroke-opacity=".24" stroke-width="2"/><path d="M45 78 Q37 55 49 42 Q58 32 54 24 M60 78 Q74 60 68 45 Q63 33 73 24 M828 78 Q820 57 832 42 Q839 32 835 24 M844 78 Q859 62 852 47 Q846 35 855 26" fill="none" stroke="#26a69a" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".62"/>' if last else ''}
+{'<path d="M16 6 V48 Q16 60 30 60 H850 Q864 60 864 48 V6" fill="none" stroke="#79dbe4" stroke-opacity=".34" stroke-width="1.6"/><path d="M16 52 Q160 48 300 53 T580 52 T864 53" fill="none" stroke="#7de3e0" stroke-opacity=".24" stroke-width="2"/><path d="M45 62 Q37 45 49 34 Q58 25 54 18 M60 62 Q74 48 68 36 Q63 26 73 19 M828 62 Q820 46 832 34 Q839 25 835 18 M844 62 Q859 49 852 37 Q846 28 855 20" fill="none" stroke="#26a69a" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".62"/>' if last else ''}
 </svg>'''
 
 
@@ -94,7 +94,7 @@ def update_readme(repositories):
     for index, repo in enumerate(repositories):
         name = repo["name"]
         filename = quote(name, safe="-._") + ".svg"
-        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/aquarium-v5/{filename}"
+        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/aquarium-v6/{filename}"
         repo_url = repo.get("html_url") or f"https://github.com/{USERNAME}/{quote(name, safe='-._')}"
         items.append(
             f'<a href="{html.escape(repo_url, quote=True)}" title="Open {html.escape(name, quote=True)}">'
