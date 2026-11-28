@@ -77,7 +77,7 @@ def render_svg(first_day, today, days):
             month_marks.append(
                 f'<path d="M{x:.1f} {bottom + 3}v5" stroke="#ffffff" stroke-opacity=".72"/>'
                 f'<text x="{x:.1f}" y="{bottom + 22}" fill="#f4f4f5" font-size="10" '
-                f'font-family="ui-monospace,monospace">{day.strftime("%b %Y")}</text>'
+                f'font-family="ui-monospace,monospace">{day.strftime("%b").upper()}</text>'
             )
 
     palette = ["#ffb4b4", "#ff6b6b", "#ff4d4f", "#ff3038", "#ff1f2d"]
