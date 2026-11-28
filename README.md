@@ -17,12 +17,6 @@
 <a href="https://github.com/pulstack13/ADOS-SMOKES" title="Open ADOS-SMOKES"><img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/aquarium-v5/ADOS-SMOKES.svg" width="100%" alt="Tap the swimming ADOS-SMOKES fish to open its repository"></a>
 <!-- AQUARIUM_FISHES_END -->
 
-#### ✨ Contribution scatter
-
-<!-- CONTRIBUTION_SCATTER_START -->
-<img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/contribution-scatter-v2.svg" width="100%" alt="Animated scatter plot of daily GitHub contributions">
-<!-- CONTRIBUTION_SCATTER_END -->
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake-dark-rainbow.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake-rainbow.svg">
