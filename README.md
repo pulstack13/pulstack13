@@ -2,8 +2,6 @@
 
 ### Hi, I'm pulstack13 👋
 
-#### aquarium
-
 *Tap any swimming fish to open its repository.*
 
 <!-- AQUARIUM_FISHES_START -->
