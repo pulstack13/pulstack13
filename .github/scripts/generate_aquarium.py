@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "pulstack13")
 PROFILE_REPO = USERNAME.lower()
 API_URL = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&sort=updated"
-OUTPUT_DIR = Path("dist/aquarium-v3")
+OUTPUT_DIR = Path("dist/aquarium-v4")
 README = Path("README.md")
 START_MARKER = "<!-- AQUARIUM_FISHES_START -->"
 END_MARKER = "<!-- AQUARIUM_FISHES_END -->"
@@ -61,12 +61,9 @@ def render_fish(repo, color, direction, first, last):
 <title id="title">{safe_name} swimming in the project aquarium</title>
 <desc id="description">Tap this fish to open the {safe_name} GitHub repository. {safe_description}</desc>
 <defs>
-  <linearGradient id="water" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#0d1117"/><stop offset=".28" stop-color="#092333"/><stop offset=".72" stop-color="#0a2635"/><stop offset="1" stop-color="#0d1117"/></linearGradient>
   <linearGradient id="fishBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".4" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity=".78"/></linearGradient>
   <filter id="glow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#water)" opacity=".62"/>
-<path d="M16 {9 + seed % 42} Q180 {3 + seed % 42} 340 {10 + seed % 42} T670 {7 + seed % 42} T864 {10 + seed % 42}" fill="none" stroke="#3d99a9" stroke-opacity=".10" stroke-width="1.4"/>
 <path d="M16 0 V{HEIGHT} M864 0 V{HEIGHT}" stroke="#72d8df" stroke-opacity=".22" stroke-width="1.3"/>
 <circle cx="{110 + seed % 120}" cy="55" r="1.8" fill="#8be9f5" opacity=".45"><animate attributeName="cy" values="56;8;56" dur="{5 + seed % 5}s" begin="-{delay}s" repeatCount="indefinite"/></circle>
 <circle cx="{630 + seed % 170}" cy="58" r="1.4" fill="#8be9f5" opacity=".36"><animate attributeName="cy" values="59;13;59" dur="{7 + seed % 4}s" begin="-{delay + 2}s" repeatCount="indefinite"/></circle>
@@ -98,7 +95,7 @@ def update_readme(repositories):
     for index, repo in enumerate(repositories):
         name = repo["name"]
         filename = quote(name, safe="-._") + ".svg"
-        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/aquarium-v3/{filename}"
+        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/aquarium-v4/{filename}"
         repo_url = repo.get("html_url") or f"https://github.com/{USERNAME}/{quote(name, safe='-._')}"
         items.append(
             f'<a href="{html.escape(repo_url, quote=True)}" title="Open {html.escape(name, quote=True)}">'
