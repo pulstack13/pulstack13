@@ -18,9 +18,9 @@
 <!-- AQUARIUM_FISHES_END -->
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake.svg">
-  <img alt="GitHub contribution graph snake animation" src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake-dark.svg?v=rainbow-1">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake.svg?v=rainbow-1">
+  <img alt="GitHub contribution graph snake animation" src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake.svg?v=rainbow-1">
 </picture>
 
 </div>

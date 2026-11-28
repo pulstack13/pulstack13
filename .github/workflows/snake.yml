@@ -34,18 +34,21 @@ jobs:
           from pathlib import Path
           import re
 
-          colors = "#ff4d8d;#ff8c42;#ffd166;#65d6ad;#34d6eb;#8b7cf6;#ff4d8d"
-
-          def animate_snake(match):
-              segment = int(re.search(r'\bs(\d+)\b', match.group(1)).group(1))
-              delay = segment * 0.55
-              return match.group(0)[:-2] + f'><animate attributeName="fill" values="{colors}" dur="7s" begin="-{delay:.2f}s" repeatCount="indefinite"/></rect>'
+          colors = "@keyframes snakeColor{0%,100%{fill:#ff4d8d}16.67%{fill:#ff8c42}33.33%{fill:#ffd166}50%{fill:#65d6ad}66.67%{fill:#34d6eb}83.33%{fill:#8b7cf6}}"
 
           for svg in Path("dist").glob("*snake*.svg"):
               content = svg.read_text()
               content = re.sub(r'<rect class="u[^\"]*"[^>]*/>', "", content)
               content = content.replace('viewBox="-16 -32 880 192"', 'viewBox="-16 -32 880 160"')
-              content = re.sub(r'(<rect class="s s\d+"[^>]*?)/>', animate_snake, content)
+              content = re.sub(r'<animate attributeName="fill"[^>]*/>', "", content)
+              content = content.replace("</style>", colors + "</style>")
+
+              def color_snake(match):
+                  segment = int(match.group(2))
+                  delay = segment * 0.55
+                  return f"{match.group(1)},snakeColor;animation-duration:16500ms,7000ms;animation-delay:0s,-{delay:.2f}s}}"
+
+              content = re.sub(r'(\.s\.s(\d+)\{[^}]*?animation-name:s\d+)(\})', color_snake, content)
               svg.write_text(content)
           PY
 
