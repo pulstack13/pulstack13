@@ -20,7 +20,7 @@
 #### ✨ Contribution scatter
 
 <!-- CONTRIBUTION_SCATTER_START -->
-<img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/contribution-scatter.svg" width="100%" alt="Animated scatter plot of daily GitHub contributions">
+<img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/contribution-scatter-v2.svg" width="100%" alt="Animated scatter plot of daily GitHub contributions">
 <!-- CONTRIBUTION_SCATTER_END -->
 
 <picture>

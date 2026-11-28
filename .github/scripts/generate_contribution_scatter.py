@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "pulstack13")
-OUTPUT = Path("dist/contribution-scatter.svg")
+OUTPUT = Path("dist/contribution-scatter-v2.svg")
 README = Path("README.md")
 START_MARKER = "<!-- CONTRIBUTION_SCATTER_START -->"
 END_MARKER = "<!-- CONTRIBUTION_SCATTER_END -->"
@@ -126,7 +126,7 @@ def update_readme():
     content = README.read_text(encoding="utf-8")
     image = (
         f'{START_MARKER}\n'
-        f'<img src="https://raw.githubusercontent.com/{USERNAME}/{USERNAME.lower()}/output/contribution-scatter.svg" '
+        f'<img src="https://raw.githubusercontent.com/{USERNAME}/{USERNAME.lower()}/output/contribution-scatter-v2.svg" '
         'width="100%" alt="Animated scatter plot of daily GitHub contributions">\n'
         f'{END_MARKER}'
     )
