@@ -47,6 +47,7 @@ def fetch_calendar():
 
     if len(days) < 350:
         raise RuntimeError(f"GitHub returned only {len(days)} contribution days; refusing to publish an incomplete chart")
+    days.sort(key=lambda item: item[0])
     return first_day, today, days
 
 
