@@ -2,7 +2,7 @@
 
 ### Hi, I'm pulstack13 👋
 
-#### 🐠 Project aquarium
+#### aquarium
 
 *Tap any swimming fish to open its repository.*
 
