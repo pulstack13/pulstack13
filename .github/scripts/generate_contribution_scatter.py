@@ -72,7 +72,7 @@ def render_svg(first_day, today, days):
 
     month_marks = []
     for index, (day, _, _) in enumerate(days):
-        if day.day <= 7 and day.month in (1, 4, 7, 10):
+        if day.day == 1 and day.month in (1, 4, 7, 10):
             x = left + index * plot_width / max(1, len(days) - 1)
             month_marks.append(
                 f'<path d="M{x:.1f} {bottom + 3}v5" stroke="#ffffff" stroke-opacity=".72"/>'
