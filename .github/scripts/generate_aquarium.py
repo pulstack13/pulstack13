@@ -1,3 +1,4 @@
+import hashlib
 import html
 import json
 import os
@@ -23,30 +24,39 @@ def get_repositories():
     return [repo for repo in repositories if repo["name"].lower() != PROFILE_REPO]
 
 
-def fish(repo, index, y):
+def fish(repo, index, y, direction):
     name = html.escape(repo["name"])
     description = html.escape(repo.get("description") or repo["name"])
-    language = html.escape(repo.get("language") or "Open source")
     color = PALETTE[index % len(PALETTE)]
-    delay = -(index * 0.83)
-    duration = 4.8 + (index % 4) * 0.65
-    direction = -1 if index % 2 else 1
-    distance = direction * (17 + index % 3 * 3)
-    badge_width = min(max(105, len(repo["name"]) * 5.9 + 44), 720)
+    seed = int.from_bytes(hashlib.sha256(repo["name"].encode("utf-8")).digest()[:4], "big")
+    duration = 12 + (seed >> 5) % 11
+    delay = (seed >> 16) % duration
+    bob = 2 + (seed >> 24) % 4
+    badge_width = min(max(116, len(repo["name"]) * 5.7 + 30), 620)
+    left_edge = 14
+    right_edge = 868 - 42 - badge_width
+    start_x, end_x = (left_edge, right_edge) if direction > 0 else (right_edge, left_edge)
+    start_y, end_y = y, y - bob
+    fish_flip = 'translate(42 0) scale(-1 1)' if direction < 0 else ''
     badge_title = f"{repo['name']} — {description}"
-    return f'''<g class="fish fish-{index}" transform="translate(0 {y})">
+    return f'''<g class="fish fish-{index}" transform="translate({start_x} {start_y})" opacity="0">
   <title>{html.escape(badge_title)}</title>
-  <animateTransform attributeName="transform" type="translate" values="0 {y};{distance} {y - 2};0 {y}" keyTimes="0;0.5;1" dur="{duration:.1f}s" begin="{delay:.2f}s" repeatCount="indefinite"/>
+  <animateTransform attributeName="transform" type="translate" values="{start_x} {start_y};{end_x} {end_y}" dur="{duration}s" begin="-{delay}s" repeatCount="indefinite"/>
+  <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.82;.96;1" dur="{duration}s" begin="-{delay}s" repeatCount="indefinite"/>
   <rect x="42" y="-10" width="{badge_width}" height="20" rx="10" fill="#071b2b" fill-opacity=".74" stroke="{color}" stroke-opacity=".36"/>
-  <path d="M18 -1 L8 -8 L8 7 Z" fill="{color}" opacity=".9">
-    <animateTransform attributeName="transform" type="rotate" values="0 18 0;8 18 0;0 18 0" dur=".65s" repeatCount="indefinite"/>
-  </path>
-  <ellipse cx="21" cy="0" rx="12" ry="7.5" fill="{color}"/>
-  <path d="M20 -5 Q25 0 20 5" fill="none" stroke="#083344" stroke-opacity=".55" stroke-width="1.2"/>
-  <circle cx="26" cy="-2" r="1.2" fill="#082f49"/>
-  <circle cx="26.35" cy="-2.35" r=".35" fill="#fff"/>
-  <text x="53" y="3.5" fill="#e2f3f7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="9.5" letter-spacing=".1">{name}</text>
-  <text x="{54 + badge_width - 39}" y="3.3" text-anchor="end" fill="{color}" font-family="Arial, sans-serif" font-size="8" opacity=".85">{language}</text>
+  <g transform="{fish_flip}">
+    <path d="M18 -1 L7 -9 L8 8 Z" fill="{color}" opacity=".9">
+      <animateTransform attributeName="transform" type="rotate" values="0 18 0;12 18 0;0 18 0;-10 18 0;0 18 0" dur=".9s" repeatCount="indefinite"/>
+    </path>
+    <path d="M17 -6 Q20 -12 25 -6" fill="{color}" opacity=".75"/>
+    <path d="M17 6 Q21 11 25 6" fill="{color}" opacity=".72"/>
+    <ellipse cx="21" cy="0" rx="13" ry="8" fill="{color}"/>
+    <path d="M15 -4 Q21 -8 27 -4" fill="none" stroke="#fff" stroke-opacity=".52" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M21 -5 Q26 0 21 5" fill="none" stroke="#083344" stroke-opacity=".55" stroke-width="1.2"/>
+    <circle cx="28" cy="-2" r="1.7" fill="#f8fafc"/>
+    <circle cx="28.3" cy="-2" r=".75" fill="#082f49"/>
+  </g>
+  <text x="57" y="3.5" fill="#e2f3f7" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="9.5" letter-spacing=".1">{name}</text>
 </g>'''
 
 
@@ -55,7 +65,9 @@ def generate(repositories):
     repositories = repositories[:12]
     count = len(repositories)
     height = max(292, 82 + max(0, count - 1) * 24 + 56)
-    fish_rows = "\n".join(fish(repo, index, 82 + index * 24) for index, repo in enumerate(repositories))
+    direction_order = sorted(repositories, key=lambda repo: hashlib.sha256(repo["name"].encode("utf-8")).digest())
+    directions = {repo["name"]: (1 if index % 2 == 0 else -1) for index, repo in enumerate(direction_order)}
+    fish_rows = "\n".join(fish(repo, index, 82 + index * 24, directions[repo["name"]]) for index, repo in enumerate(repositories))
     subtitle = f"{count} public project{'s' if count != 1 else ''} cruising the reef"
     empty_state = "<text x=\"440\" y=\"165\" text-anchor=\"middle\" fill=\"#b4c8d3\" font-family=\"Arial, sans-serif\" font-size=\"15\">Add a public repository and it will swim in here 🐠</text>" if not count else fish_rows
 
@@ -105,7 +117,6 @@ def generate(repositories):
   </g>
   {empty_state}
 </g>
-<text x="850" y="34" text-anchor="end" fill="#5eead4" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.1" opacity=".9">LIVE FROM GITHUB</text>
 </svg>'''
 
 
