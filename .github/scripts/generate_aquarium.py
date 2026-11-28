@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "pulstack13")
 PROFILE_REPO = USERNAME.lower()
 API_URL = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&sort=updated"
-OUTPUT_DIR = Path("dist/fish")
+OUTPUT_DIR = Path("dist/aquarium-v2")
 README = Path("README.md")
 START_MARKER = "<!-- AQUARIUM_FISHES_START -->"
 END_MARKER = "<!-- AQUARIUM_FISHES_END -->"
@@ -96,7 +96,7 @@ def update_readme(repositories):
     for index, repo in enumerate(repositories):
         name = repo["name"]
         filename = quote(name, safe="-._") + ".svg"
-        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/fish/{filename}"
+        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/aquarium-v2/{filename}"
         repo_url = repo.get("html_url") or f"https://github.com/{USERNAME}/{quote(name, safe='-._')}"
         items.append(
             f'<a href="{html.escape(repo_url, quote=True)}" title="Open {html.escape(name, quote=True)}">'
