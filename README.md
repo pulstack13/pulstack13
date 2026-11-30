@@ -2,10 +2,8 @@
 
 ### Hi, I'm pulstack13 👋
 
-*A live scan of my public projects.*
-
 <!-- PROJECT_RADAR_START -->
-<img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/repository-radar-v2.svg" width="100%" alt="Animated radar showing public repositories">
+<img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/repository-radar-v3.svg" width="100%" alt="Compact animated radar showing public repositories">
 <!-- PROJECT_RADAR_END -->
 
 <picture>
