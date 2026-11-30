@@ -35,7 +35,7 @@ jobs:
       - name: Polish and color-cycle the snake
         run: python .github/scripts/colorize_snake.py
 
-      - name: Build animated public repository aquarium
+      - name: Build compact public repository radar
         run: python .github/scripts/generate_aquarium.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

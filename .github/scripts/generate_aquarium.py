@@ -1,27 +1,25 @@
 import hashlib
 import html
 import json
+import math
 import os
-import re
 from pathlib import Path
-from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "pulstack13")
 PROFILE_REPO = USERNAME.lower()
 API_URL = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&sort=updated"
-OUTPUT_DIR = Path("dist/aquarium-v6")
+OUTPUT = Path("dist/repository-radar-v1.svg")
 README = Path("README.md")
-START_MARKER = "<!-- AQUARIUM_FISHES_START -->"
-END_MARKER = "<!-- AQUARIUM_FISHES_END -->"
-PALETTE = ["#5eead4", "#7dd3fc", "#c4b5fd", "#f9a8d4", "#fde68a", "#86efac", "#fdba74", "#a5b4fc", "#67e8f9", "#fca5a5", "#bef264", "#d8b4fe"]
-WIDTH = 880
-HEIGHT = 64
+START_MARKER = "<!-- PROJECT_RADAR_START -->"
+END_MARKER = "<!-- PROJECT_RADAR_END -->"
+COLORS = ["#62e6cb", "#6ecbff", "#ad9dff", "#ff9fbc", "#ffd166", "#89e6a7", "#ffad70", "#8faaff"]
+WIDTH, HEIGHT = 820, 244
 
 
 def get_repositories():
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "pulstack13-profile-aquarium"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "pulstack13-profile-radar"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -30,101 +28,86 @@ def get_repositories():
         repositories = json.load(response)
     repositories = [repo for repo in repositories if repo["name"].lower() != PROFILE_REPO]
     repositories.sort(key=lambda repo: repo.get("pushed_at") or "", reverse=True)
-    return repositories[:12]
+    return repositories[:8]
 
 
-def render_fish(repo, color, direction, first, last):
-    name = repo["name"]
-    seed = int.from_bytes(hashlib.sha256(name.encode("utf-8")).digest()[:4], "big")
-    label = {
+def short_name(name):
+    aliases = {
         "HomeMonitor-Agent-orchestrated-Monitor-Windows-Linux-Android-Devices-vitals-from-One-Dashboard": "HomeMonitor",
         "Closed-Per-App-Network-Kill-Switch-.NET-8-WFP-Toolkit": "Network Kill Switch",
         "Debian-Based-Server-from-amzn-fire-stick-PRroot-termux": "Fire Stick Debian",
         "GhostRelay-Hidden-communication-middleware": "GhostRelay",
-        "ADOS-SMOKES": "ADOS SMOKES",
-    }.get(name, name if len(name) <= 24 else name[:21] + "…")
-    label_width = len(label) * 9.6
-    left_edge = 24
-    right_edge = WIDTH - 26 - 76 - label_width
-    start_x, end_x = (left_edge, right_edge) if direction > 0 else (right_edge, left_edge)
-    duration = 11 + (seed >> 5) % 12
-    delay = (seed >> 16) % duration
-    sway = 2 + (seed >> 25) % 4
-    start_y, end_y = 32, 32 - sway
-    scale = 1.7 + (seed % 3) * 0.06
-    flip = f'translate({43 * scale:.1f} 0) scale(-{scale:.2f} {scale:.2f})' if direction < 0 else f'scale({scale:.2f})'
-    safe_name = html.escape(name)
-    safe_label = html.escape(label)
-    safe_description = html.escape(repo.get("description") or name)
+    }
+    return aliases.get(name, name if len(name) <= 28 else name[:25] + "…")
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="title description">
-<title id="title">{safe_name} swimming in the project aquarium</title>
-<desc id="description">Tap this fish to open the {safe_name} GitHub repository. {safe_description}</desc>
+
+def render_radar(repositories):
+    dots = []
+    rows = []
+    for index, repo in enumerate(repositories):
+        color = COLORS[index % len(COLORS)]
+        digest = hashlib.sha256(repo["name"].encode("utf-8")).digest()
+        angle = int.from_bytes(digest[:2], "big") / 65535 * 6.28318 - 1.5708
+        radius = 28 + digest[2] / 255 * 56
+        x, y = 126 + radius * math.cos(angle), 126 + radius * math.sin(angle)
+        delay = int.from_bytes(digest[3:5], "big") % 3200 / 1000
+        dots.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="{color}" filter="url(#ping-glow)"><animate attributeName="opacity" values=".45;1;.45" dur="2.4s" begin="-{delay:.2f}s" repeatCount="indefinite"/><animate attributeName="r" values="2.6;4;2.6" dur="2.4s" begin="-{delay:.2f}s" repeatCount="indefinite"/></circle>'
+        )
+        col, row = index // 4, index % 4
+        left = 366 + col * 218
+        top = 94 + row * 34
+        name = html.escape(short_name(repo["name"]))
+        language = html.escape(repo.get("language") or "Project")
+        rows.append(
+            f'<g><circle cx="{left}" cy="{top - 4}" r="3" fill="{color}"/><text x="{left + 12}" y="{top}" class="repo">{name}</text><text x="{left + 12}" y="{top + 12}" class="language">{language}</text></g>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-labelledby="title desc">
+<title id="title">Public repository radar</title>
+<desc id="desc">A compact animated radar showing {len(repositories)} public GitHub repositories as glowing signals.</desc>
 <defs>
-  <linearGradient id="fishBody" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".4" stop-color="{color}"/><stop offset="1" stop-color="{color}" stop-opacity=".78"/></linearGradient>
-  <filter id="glow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101923"/><stop offset="1" stop-color="#0b1118"/></linearGradient>
+  <radialGradient id="scope"><stop stop-color="#12342f" stop-opacity=".72"/><stop offset="1" stop-color="#0c171b" stop-opacity=".96"/></radialGradient>
+  <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#60e6c5" stop-opacity="0"/><stop offset="1" stop-color="#60e6c5" stop-opacity=".27"/></linearGradient>
+  <filter id="ping-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="scope-clip"><circle cx="126" cy="126" r="91"/></clipPath>
 </defs>
-<circle cx="{110 + seed % 120}" cy="55" r="2" fill="#8be9f5" opacity=".5"><animate attributeName="cy" values="55;7;55" dur="{5 + seed % 5}s" begin="-{delay}s" repeatCount="indefinite"/></circle>
-<circle cx="{630 + seed % 170}" cy="58" r="1.6" fill="#8be9f5" opacity=".4"><animate attributeName="cy" values="58;10;58" dur="{7 + seed % 4}s" begin="-{delay + 2}s" repeatCount="indefinite"/></circle>
-<circle cx="{300 + seed % 190}" cy="57" r="1.3" fill="#b4f4ff" opacity=".34"><animate attributeName="cy" values="57;12;57" dur="{6 + seed % 3}s" begin="-{delay + 1}s" repeatCount="indefinite"/></circle>
-{'<path d="M16 58 V15 Q16 3 30 3 H850 Q864 3 864 15 V58" fill="none" stroke="#79dbe4" stroke-opacity=".34" stroke-width="1.6"/><path d="M24 11 Q220 6 430 11 T856 11" fill="none" stroke="#bcfbff" stroke-opacity=".2" stroke-width="2"/>' if first else ''}
-<g transform="translate({start_x} {start_y})">
-  <animateTransform attributeName="transform" type="translate" values="{start_x} {start_y};{end_x} {end_y}" dur="{duration}s" begin="-{delay}s" repeatCount="indefinite"/>
-  <g transform="{flip}" filter="url(#glow)">
-    <path d="M14 0 C10 -4 6 -8 2 -9 C4 -3 4 3 2 9 C7 7 11 3 14 0 Z" fill="url(#fishBody)" stroke="{color}" stroke-opacity=".62" stroke-width=".8">
-      <animateTransform attributeName="transform" type="rotate" values="0 14 0;13 14 0;0 14 0;-11 14 0;0 14 0" dur=".8s" repeatCount="indefinite"/>
-    </path>
-    <path d="M16 -5 Q20 -12 27 -8 L25 -4 Z" fill="{color}" opacity=".8"/>
-    <path d="M17 5 Q22 11 28 7 L25 4 Z" fill="{color}" opacity=".72"/>
-    <path d="M12 0 C17 -7 25 -9 33 -6 C38 -4 41 -1 43 0 C40 2 37 5 32 6 C24 9 16 7 12 0 Z" fill="url(#fishBody)" stroke="{color}" stroke-opacity=".65" stroke-width=".9"/>
-    <path d="M23 -4 Q27 0 23 4" fill="none" stroke="#15394a" stroke-opacity=".65" stroke-width="1.2"/>
-    <path d="M21 -4 Q28 -8 35 -4" fill="none" stroke="#fff" stroke-opacity=".66" stroke-width="1.4" stroke-linecap="round"/>
-    <circle cx="35" cy="-2.2" r="1.8" fill="#f8fafc"/>
-    <circle cx="35.5" cy="-2.2" r=".78" fill="#071927"/>
-  </g>
-  <circle cx="68" cy="-10" r="2.1" fill="none" stroke="{color}" stroke-opacity=".7"/>
-    <text x="82" y="6" fill="#e7f7fa" stroke="#0d1117" stroke-width="4" paint-order="stroke" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="18" font-weight="600" letter-spacing=".25">{safe_label}</text>
+<rect x="1" y="1" width="818" height="242" rx="18" fill="url(#panel)" stroke="#263a43"/>
+<text x="30" y="35" fill="#e6f3f1" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" letter-spacing="2">PROJECT RADAR</text>
+<text x="30" y="54" fill="#76908f" font-family="ui-monospace,Consolas,monospace" font-size="10" letter-spacing="1.2">PUBLIC REPOSITORIES · LIVE SCAN</text>
+<text x="790" y="36" text-anchor="end" fill="#62e6cb" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700">{len(repositories):02d} TRACKED</text>
+<circle cx="126" cy="126" r="92" fill="url(#scope)" stroke="#355a56" stroke-width="1.2"/>
+<g clip-path="url(#scope-clip)" fill="none" stroke="#31554f" stroke-opacity=".74">
+  <circle cx="126" cy="126" r="23"/><circle cx="126" cy="126" r="46"/><circle cx="126" cy="126" r="69"/>
+  <path d="M34 126H218M126 34V218M61 61L191 191M61 191L191 61" stroke-opacity=".42"/>
+  <path d="M126 126L217 126A91 91 0 0 0 165 47Z" fill="url(#sweep)" stroke="none"><animateTransform attributeName="transform" type="rotate" from="0 126 126" to="360 126 126" dur="5.5s" repeatCount="indefinite"/></path>
+  <path d="M126 126V35" stroke="#8af5d8" stroke-opacity=".8"><animateTransform attributeName="transform" type="rotate" from="0 126 126" to="360 126 126" dur="5.5s" repeatCount="indefinite"/></path>
 </g>
-{'<path d="M16 6 V48 Q16 60 30 60 H850 Q864 60 864 48 V6" fill="none" stroke="#79dbe4" stroke-opacity=".34" stroke-width="1.6"/><path d="M16 52 Q160 48 300 53 T580 52 T864 53" fill="none" stroke="#7de3e0" stroke-opacity=".24" stroke-width="2"/><path d="M45 62 Q37 45 49 34 Q58 25 54 18 M60 62 Q74 48 68 36 Q63 26 73 19 M828 62 Q820 46 832 34 Q839 25 835 18 M844 62 Q859 49 852 37 Q846 28 855 20" fill="none" stroke="#26a69a" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".62"/>' if last else ''}
+<circle cx="126" cy="126" r="2.5" fill="#d3fff1"/>
+{''.join(dots)}
+<path d="M244 67V221" stroke="#263a43"/>
+<text x="270" y="70" fill="#78918f" font-family="ui-monospace,Consolas,monospace" font-size="9" letter-spacing="1.5">SIGNALS</text>
+{''.join(rows)}
 </svg>'''
 
 
-def update_readme(repositories):
-    items = []
-    for index, repo in enumerate(repositories):
-        name = repo["name"]
-        filename = quote(name, safe="-._") + ".svg"
-        image_url = f"https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/aquarium-v6/{filename}"
-        repo_url = repo.get("html_url") or f"https://github.com/{USERNAME}/{quote(name, safe='-._')}"
-        items.append(
-            f'<a href="{html.escape(repo_url, quote=True)}" title="Open {html.escape(name, quote=True)}">'
-            f'<img src="{html.escape(image_url, quote=True)}" width="100%" alt="Tap the swimming {html.escape(name, quote=True)} fish to open its repository"></a>'
-        )
-    aquarium = "\n".join(items)
+def update_readme():
+    block = f'<img src="https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/repository-radar-v1.svg" width="100%" alt="Animated radar showing public repositories">'
     content = README.read_text(encoding="utf-8")
-    marker_pattern = re.compile(f"{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}", re.DOTALL)
-    replacement = f"{START_MARKER}\n{aquarium}\n{END_MARKER}"
-    updated, count = marker_pattern.subn(replacement, content, count=1)
+    import re
+    marker = re.compile(f"{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}", re.DOTALL)
+    updated, count = marker.subn(f"{START_MARKER}\n{block}\n{END_MARKER}", content, count=1)
     if count != 1:
-        raise RuntimeError("README aquarium markers are missing or duplicated")
+        raise RuntimeError("README project radar markers are missing or duplicated")
     README.write_text(updated, encoding="utf-8")
 
 
 def main():
     repositories = get_repositories()
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    direction_order = sorted(repositories, key=lambda repo: hashlib.sha256(repo["name"].encode("utf-8")).digest())
-    directions = {repo["name"]: (1 if index % 2 == 0 else -1) for index, repo in enumerate(direction_order)}
-
-    for index, repo in enumerate(repositories):
-        name = repo["name"]
-        filename = quote(name, safe="-._") + ".svg"
-        OUTPUT_DIR.joinpath(filename).write_text(
-            render_fish(repo, PALETTE[index % len(PALETTE)], directions[name], index == 0, index == len(repositories) - 1),
-            encoding="utf-8",
-        )
-
-    update_readme(repositories)
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(render_radar(repositories), encoding="utf-8")
+    update_readme()
 
 
 if __name__ == "__main__":
