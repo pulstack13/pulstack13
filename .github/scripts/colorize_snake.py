@@ -126,8 +126,9 @@ def colorize(svg_path, levels):
 
     content = restore_visible_contributions(content, levels, svg_path)
     dots = STATIC_RECT.findall(content)
-    if len(dots) != len(levels):
-        raise RuntimeError(f"Expected {len(levels)} visible contribution dots, found {len(dots)} in {svg_path}")
+    dynamic_dots = re.findall(r'<rect class="[^"]*\blevel[1-4]\b', content)
+    if len(dots) + len(dynamic_dots) != len(levels):
+        raise RuntimeError(f"Expected {len(levels)} visible contribution dots, found {len(dots) + len(dynamic_dots)} in {svg_path}")
     content = STATIC_RECT.sub("", content)
     content = content.replace("</svg>", "".join(dots) + "</svg>")
 
