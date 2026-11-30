@@ -73,6 +73,7 @@ def render_radar(repositories):
   <filter id="ping-glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <clipPath id="scope-clip"><circle cx="126" cy="126" r="91"/></clipPath>
 </defs>
+<style>.repo{{fill:#dce9e7;font:600 10px ui-monospace,Consolas,monospace}}.language{{fill:#78908f;font:9px ui-monospace,Consolas,monospace}}</style>
 <rect x="1" y="1" width="818" height="242" rx="18" fill="url(#panel)" stroke="#263a43"/>
 <text x="30" y="35" fill="#e6f3f1" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" letter-spacing="2">PROJECT RADAR</text>
 <text x="30" y="54" fill="#76908f" font-family="ui-monospace,Consolas,monospace" font-size="10" letter-spacing="1.2">PUBLIC REPOSITORIES · LIVE SCAN</text>
