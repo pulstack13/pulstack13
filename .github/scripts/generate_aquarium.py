@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 USERNAME = os.environ.get("GITHUB_REPOSITORY_OWNER", "pulstack13")
 PROFILE_REPO = USERNAME.lower()
 API_URL = f"https://api.github.com/users/{USERNAME}/repos?per_page=100&sort=updated"
-OUTPUT = Path("dist/repository-radar-v1.svg")
+OUTPUT = Path("dist/repository-radar-v2.svg")
 README = Path("README.md")
 START_MARKER = "<!-- PROJECT_RADAR_START -->"
 END_MARKER = "<!-- PROJECT_RADAR_END -->"
@@ -94,7 +94,7 @@ def render_radar(repositories):
 
 
 def update_readme():
-    block = f'<img src="https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/repository-radar-v1.svg" width="100%" alt="Animated radar showing public repositories">'
+    block = f'<img src="https://raw.githubusercontent.com/{USERNAME}/{PROFILE_REPO}/output/repository-radar-v2.svg" width="100%" alt="Animated radar showing public repositories">'
     content = README.read_text(encoding="utf-8")
     import re
     marker = re.compile(f"{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}", re.DOTALL)
