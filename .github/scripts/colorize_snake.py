@@ -18,6 +18,7 @@ KEYFRAMES = (
 )
 RULE = re.compile(r"(\.s\.s(\d+)\{[^}]*?animation-name:s\d+)(\})")
 RECT = re.compile(r'<rect class="([^"]+)" x="([\d.]+)" y="([\d.]+)"[^>]*/>')
+STATIC_RECT = re.compile(r'<rect class="c static[1-4]" x="[\d.]+" y="[\d.]+"[^>]*/>')
 
 
 def fetch_visible_contributions():
@@ -121,6 +122,11 @@ def colorize(svg_path, levels):
         raise RuntimeError(f"No snake layers found in {svg_path}")
 
     content = restore_visible_contributions(content, levels, svg_path)
+    dots = STATIC_RECT.findall(content)
+    if len(dots) != len(levels):
+        raise RuntimeError(f"Expected {len(levels)} visible contribution dots, found {len(dots)} in {svg_path}")
+    content = STATIC_RECT.sub("", content)
+    content = content.replace("</svg>", "".join(dots) + "</svg>")
 
     svg_path.write_text(content, encoding="utf-8")
 
