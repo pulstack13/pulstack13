@@ -35,21 +35,6 @@ jobs:
       - name: Polish and color-cycle the snake
         run: python .github/scripts/colorize_snake.py
 
-      - name: Build compact public repository radar
-        run: python .github/scripts/generate_aquarium.py
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Commit refreshed clickable fish links
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh clickable aquarium fish"
-            git push
-          fi
-
       - name: Publish animation to output branch
         uses: crazy-max/ghaction-github-pages@v3.1.0
         with:

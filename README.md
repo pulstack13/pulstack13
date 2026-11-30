@@ -2,10 +2,6 @@
 
 ### Hi, I'm pulstack13 👋
 
-<!-- PROJECT_RADAR_START -->
-<img src="https://raw.githubusercontent.com/pulstack13/pulstack13/output/repository-radar-v3.svg" width="100%" alt="Compact animated radar showing public repositories">
-<!-- PROJECT_RADAR_END -->
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake-dark-rainbow-v4.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/pulstack13/pulstack13/output/github-contribution-grid-snake-rainbow-v4.svg">
