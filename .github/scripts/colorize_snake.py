@@ -18,8 +18,7 @@ KEYFRAMES = (
 )
 RULE = re.compile(r"(\.s\.s(\d+)\{[^}]*?animation-name:s\d+)(\})")
 RECT = re.compile(r'<rect class="([^"]+)" x="([\d.]+)" y="([\d.]+)"[^>]*/>')
-STATIC_RECT = re.compile(r'<rect class="c static([1-4])" x="([\d.]+)" y="([\d.]+)"[^>]*/>')
-LEVEL_COLORS = {"1": "#9be9a8", "2": "#40c463", "3": "#30a14e", "4": "#216e39"}
+STATIC_RECT = re.compile(r'<rect class="c static[1-4]" x="[\d.]+" y="[\d.]+"[^>]*/>')
 
 
 def fetch_visible_contributions():
@@ -64,6 +63,9 @@ def restore_visible_contributions(content, levels, svg_path):
         if level is None:
             return match.group(0)
         restored.add(coordinate)
+        animated_class = re.search(r"\bc[0-9a-z]+\b", classes)
+        if animated_class:
+            return f'<rect class="{classes} level{level}" x="{x_text}" y="{y_text}" rx="2" ry="2"/>'
         return f'<rect class="c static{level}" x="{x_text}" y="{y_text}" rx="2" ry="2"/>'
 
     content = RECT.sub(update_rect, content)
@@ -82,7 +84,7 @@ def restore_visible_contributions(content, levels, svg_path):
         )
 
     rules = "".join(
-        f".c.static{level}{{fill:var(--c{level});animation:none!important}}"
+        f".c.level{level}{{fill:var(--c{level})}}.c.static{level}{{fill:var(--c{level});animation:none!important}}"
         for level in range(1, 5)
     )
     content = content.replace("</style>", rules + "</style>", 1)
@@ -123,10 +125,7 @@ def colorize(svg_path, levels):
         raise RuntimeError(f"No snake layers found in {svg_path}")
 
     content = restore_visible_contributions(content, levels, svg_path)
-    dots = [
-        f'<rect class="c static{level}" x="{x}" y="{y}" width="12" height="12" rx="2" ry="2" style="fill:{LEVEL_COLORS[level]}!important;animation:none!important"/>'
-        for level, x, y in STATIC_RECT.findall(content)
-    ]
+    dots = STATIC_RECT.findall(content)
     if len(dots) != len(levels):
         raise RuntimeError(f"Expected {len(levels)} visible contribution dots, found {len(dots)} in {svg_path}")
     content = STATIC_RECT.sub("", content)
